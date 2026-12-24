@@ -31,6 +31,12 @@ public class CanonicalRequest {
         this.timestamp = Objects.requireNonNull(timestamp,"timestamp can not be null");
         this.nonce = Objects.requireNonNull(nonce,"nonce can not be null");
         this.bodyHash = getBodyHash(body);
+
+        //check for non-negotiable empty values
+        if(method.isEmpty() || path.isEmpty() || timestamp.isEmpty() || nonce.isEmpty())
+        {
+            throw new IllegalArgumentException("Method, path, timestamp and nonce cannot be null");
+        }
     }
 
 
@@ -90,16 +96,17 @@ public class CanonicalRequest {
         * @return the canonical string
         */
 
-        if(method.isEmpty() || path.isEmpty() || timestamp.isEmpty() || nonce.isEmpty())
-        {
-            throw new IllegalArgumentException("Method, path, timestamp and nonce cannot be null");
-        }
-
         return method + "\n" +
                 path + "\n" +
                 query + "\n" +
                 timestamp + "\n" +
                 nonce + "\n" +
                 bodyHash;
+    }
+
+    //Getter
+    public String getForTestBodyHash(String body)
+    {
+        return getBodyHash(body);
     }
 }

@@ -1,17 +1,32 @@
 package com.zerosec.security;
 
-public class CanonicalRequestTest {
+import org.junit.jupiter.api.Test;
 
-    public static void main(String[] args) {
+import static org.junit.jupiter.api.Assertions.*;
 
-        CanonicalRequest request = new CanonicalRequest("GET", "/path", null, "timestamp", "", "nonce");
-       // CanonicalRequest request1 = new CanonicalRequest("POST", "/path", "query", null, "body", null);
+class CanonicalRequestTest {
 
-        String result1 = request.toCanonicalString();
-      //  String result2 = request1.toCanonicalString();
+    @Test
+    void toCanonicalString_formatsAllFieldsCorrectly() {
+        CanonicalRequest perfectRequest = new CanonicalRequest("POST","/path/101","amount=5000","100:11:11","{body}","aus7634twgbeuydf6a");
+        String prMatch = "POST"+"\n"+
+                "/path/101"+"\n"+
+                "amount=5000"+"\n"+
+                "100:11:11"+"\n"+
+                "aus7634twgbeuydf6a"+"\n"+
+               perfectRequest.getForTestBodyHash("{body}");
 
-        System.out.println("Canonical String 1: " + result1);
-      //  System.out.println("Canonical String 2: " + result2);
+        String prResult = perfectRequest.toCanonicalString();
+
+        assertEquals(prResult,prMatch);
     }
 
+    @Test
+    void checkInputFormat()
+    {
+        //CanonicalRequest request = new CanonicalRequest(null,null,null,null,null,null);
+
+        assertThrows(NullPointerException.class,() -> new CanonicalRequest(null,null,null,null,null,null));
+        assertThrows(IllegalArgumentException.class,() -> new CanonicalRequest("","","","","",""));
+    }
 }
